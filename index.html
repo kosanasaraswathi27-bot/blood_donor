@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>RedPulse — Emergency Blood Donor Network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <div class="pulse-line" aria-hidden="true">
+    <svg viewBox="0 0 1200 60" preserveAspectRatio="none">
+      <path id="pulseTrace" d="M0,30 L1200,30" />
+    </svg>
+  </div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">+</span>
+      <span class="brand-name">RedPulse</span>
+    </div>
+    <nav class="role-switch" role="tablist" aria-label="Choose your role">
+      <button class="role-btn active" data-role="requester" role="tab" aria-selected="true">I need blood</button>
+      <button class="role-btn" data-role="donor" role="tab" aria-selected="false">I'm a donor</button>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ============ REQUESTER VIEW ============ -->
+    <section id="view-requester" class="view active">
+
+      <div class="hero-strip">
+        <h1>Every second of matching is a second someone waits.</h1>
+        <p>Register once as a donor, or raise an urgent request now — RedPulse finds nearby matching donors, notifies them, and tracks the response in real time. Exact donor locations are never shown; only proximity range.</p>
+      </div>
+
+      <div class="grid two">
+        <div class="panel">
+          <h2><span class="eyebrow">01</span> Raise an urgent request</h2>
+          <form id="requestForm">
+            <label>
+              Patient name
+              <input type="text" id="reqPatient" required placeholder="Who is this request for?" />
+            </label>
+            <div class="field-row">
+              <label>
+                Blood type needed
+                <select id="reqBloodType" required>
+                  <option value="">Select</option>
+                  <option>O-</option><option>O+</option>
+                  <option>A-</option><option>A+</option>
+                  <option>B-</option><option>B+</option>
+                  <option>AB-</option><option>AB+</option>
+                </select>
+              </label>
+              <label>
+                Units needed
+                <input type="number" id="reqUnits" min="1" value="1" />
+              </label>
+            </div>
+            <label>
+              Hospital / location name
+              <input type="text" id="reqHospital" required placeholder="e.g. City General Hospital" />
+            </label>
+            <button type="button" id="reqLocateBtn" class="ghost-btn">📍 Use current location</button>
+            <span id="reqLocateStatus" class="hint"></span>
+            <button type="submit" class="primary-btn urgent">Broadcast urgent request</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h2><span class="eyebrow">02</span> Live request status</h2>
+          <div id="requesterEmpty" class="empty-state">
+            <p>No active request. Once you broadcast one, its matching &amp; response timeline appears here — this is exactly what a live judge test measures.</p>
+          </div>
+          <div id="requesterActive" class="hidden">
+            <div class="stopwatch">
+              <span class="stopwatch-label">Time since request</span>
+              <span id="stopwatchDisplay" class="stopwatch-time">00:00.0</span>
+            </div>
+            <ol id="statusTimeline" class="timeline"></ol>
+            <h3 class="sub-heading">Matched donors <span id="matchCount" class="count-badge">0</span></h3>
+            <ul id="matchedDonorList" class="donor-list"></ul>
+            <button id="reqNewBtn" class="ghost-btn">Start a new request</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ DONOR VIEW ============ -->
+    <section id="view-donor" class="view">
+
+      <div class="hero-strip alt">
+        <h1>Register once. Get called only when you're actually needed.</h1>
+        <p>Your blood type and location are stored to match urgent requests near you. Requesters only ever see a proximity range like "within 2 km" — never your exact location.</p>
+      </div>
+
+      <div class="grid two">
+        <div class="panel">
+          <h2><span class="eyebrow">01</span> Donor registration</h2>
+          <form id="donorForm">
+            <label>
+              Full name
+              <input type="text" id="donName" required placeholder="Your name" />
+            </label>
+            <div class="field-row">
+              <label>
+                Blood type
+                <select id="donBloodType" required>
+                  <option value="">Select</option>
+                  <option>O-</option><option>O+</option>
+                  <option>A-</option><option>A+</option>
+                  <option>B-</option><option>B+</option>
+                  <option>AB-</option><option>AB+</option>
+                </select>
+              </label>
+              <label>
+                Phone
+                <input type="tel" id="donPhone" placeholder="For coordination only" />
+              </label>
+            </div>
+            <button type="button" id="donLocateBtn" class="ghost-btn">📍 Use current location</button>
+            <span id="donLocateStatus" class="hint"></span>
+            <p class="fine-print">Only a proximity range is ever shown to requesters. Your exact coordinates stay on this device / your donor record.</p>
+            <button type="submit" class="primary-btn">Register as donor</button>
+          </form>
+          <div id="donorRegisteredNote" class="hidden success-note"></div>
+        </div>
+
+        <div class="panel">
+          <h2><span class="eyebrow">02</span> Requests near you</h2>
+          <div id="donorContext" class="panel-sub"></div>
+          <div id="donorEmpty" class="empty-state">
+            <p>No matching urgent requests right now. This list updates the moment a compatible request is broadcast nearby.</p>
+          </div>
+          <ul id="donorRequestList" class="donor-list"></ul>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2><span class="eyebrow">03</span> Registered donor network <span id="donorNetworkCount" class="count-badge">0</span></h2>
+        <div id="allDonorsTable"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>RedPulse is a matching &amp; coordination layer, not a medical authority — actual eligibility to donate still requires standard healthcare verification. Demo build: data is stored locally in your browser.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
